@@ -8,11 +8,15 @@
 
 package io.github.padconnect.ui.settings
 
+import androidx.annotation.ArrayRes
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,12 +25,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -34,11 +35,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.compose_preferences.core.PreferenceSubtitle
-import io.github.compose_preferences.preference.HomePreference
-import io.github.compose_preferences.preference.RegularPreference
-import io.github.compose_preferences.preference.SingleSelectionDialog
-import io.github.compose_preferences.preference.SwitchPreference
+import io.github.padconnect.ui.settings.core.PreferenceSubtitle
+import io.github.padconnect.ui.settings.preference.HomePreference
+import io.github.padconnect.ui.settings.preference.RegularPreference
+import io.github.padconnect.ui.settings.preference.SingleSelectionDialog
+import io.github.padconnect.ui.settings.preference.SliderPreference
+import io.github.padconnect.ui.settings.preference.SwitchPreference
 import io.github.padconnect.R
 import io.github.padconnect.utils.settings.GlobalConfig
 
@@ -48,7 +50,6 @@ data class IntOption(
 )
 
 @Preview
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
@@ -64,305 +65,236 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
-            item(key = "advanced_settings") {
-                HomePreference(
-                    title = stringResource(R.string.advanced_settings),
-                    icon = { Icon(painterResource(R.drawable.ic_tune), null) },
-                    description = stringResource(R.string.advanced_settings_description),
-                    onClick = {
-                        navigateTo?.invoke("advanced_settings")
-                    }
-                )
-            }
+            homePreference("advanced_settings", R.string.advanced_settings,
+                R.string.advanced_settings_description, R.drawable.ic_tune
+            ) { navigateTo?.invoke("advanced_settings") }
 
-            item(key = "theme_settings") {
-                HomePreference(
-                    title = stringResource(R.string.theme_settings),
-                    icon = { Icon(painterResource(R.drawable.ic_palette), null) },
-                    description = stringResource(R.string.theme_settings_description),
-                    onClick = {
-                        navigateTo?.invoke("theme_settings")
-                    }
-                )
-            }
+            homePreference("theme_settings", R.string.theme_settings,
+                R.string.theme_settings_description, R.drawable.ic_palette
+            ) { navigateTo?.invoke("theme_settings") }
 
-            item(key = "about") {
-                HomePreference(
-                    title = stringResource(R.string.about),
-                    icon = { Icon(painterResource(R.drawable.ic_info), null) },
-                    description = stringResource(R.string.about_desc),
-                    onClick = {
-                        navigateTo?.invoke("about")
-                    }
-                )
-            }
+            homePreference("about", R.string.about,
+                R.string.about_desc, R.drawable.ic_info
+            ) { navigateTo?.invoke("about") }
         }
     }
 }
 
 @Preview
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdvancedSettingsScreen(
     modifier: Modifier = Modifier,
     navigateTo: ((String) -> Unit)? = null,
     navigateBack: (() -> Unit)? = null
-) {
-    val topBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    Scaffold(
-        modifier = Modifier
-            .nestedScroll(topBarScrollBehavior.nestedScrollConnection)
-            .then(modifier), topBar = {
-            LargeTopAppBar(title = {
-                    Text(
-                        text = stringResource(R.string.advanced_settings)
-                    )
-            }, scrollBehavior = topBarScrollBehavior, navigationIcon = {
-                if (navigateBack != null) {
-                    IconButton(onClick = navigateBack) {
-                        Icon(
-                            painterResource(id = R.drawable.ic_keyboard_arrow_left),
-                            contentDescription = null
-                        )
-                    }
-                }
-            })
-        }) { contentPadding ->
-
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(contentPadding),
-        ) {
-            item("core_settings") {
-                RegularPreference(
-                    title = stringResource(R.string.core_settings),
-                    onClick = {
-                        navigateTo?.invoke("core_settings")
-                    }
-                )
-            }
-
-            item("display_settings") {
-                RegularPreference(
-                    title = stringResource(R.string.display_settings),
-                    onClick = {
-                        navigateTo?.invoke("display_settings")
-                    }
-                )
-            }
-        }
-    }
+) = SettingsPage(stringResource(R.string.advanced_settings), modifier, navigateBack) {
+    navPreference("core_settings", R.string.core_settings) { navigateTo?.invoke("core_settings") }
+    navPreference("display_settings", R.string.display_settings) { navigateTo?.invoke("display_settings") }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CoreSettingsScreen(
     modifier: Modifier = Modifier,
     navigateBack: (() -> Unit)? = null
-) {
-    val topBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    Scaffold(
-        modifier = Modifier
-            .nestedScroll(topBarScrollBehavior.nestedScrollConnection)
-            .then(modifier), topBar = {
-            LargeTopAppBar(title = {
-                Text(
-                    text = stringResource(R.string.core_settings)
-                )
-            }, scrollBehavior = topBarScrollBehavior, navigationIcon = {
-                if (navigateBack != null) {
-                    IconButton(onClick = navigateBack) {
-                        Icon(
-                            painterResource(id = R.drawable.ic_keyboard_arrow_left),
-                            contentDescription = null
-                        )
-                    }
-                }
-            })
-        }) { contentPadding ->
-
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(contentPadding),
-        ) {
-            item(key = "input_update_rate") {
-                IntSetting(
-                    title = "Input update rate",
-                    summary = "How many times per second input is sent",
-                    value = { GlobalConfig.INPUT_UPDATE_RATE.int },
-                    onValueChange = { GlobalConfig.INPUT_UPDATE_RATE.int = it },
-                    labelsId = R.array.input_update_rate_labels,
-                    valuesId = R.array.input_update_rate_values
-                )
-            }
-
-            item(key = "enable_rumble") {
-                SwitchSetting(
-                    title = "Enable Haptic Feedback",
-                    summary = "Uses your phone's vibration to simulate controller rumble (may vary by device)",
-                    value = { GlobalConfig.ENABLE_RUMBLE.boolean },
-                    onValueChange = { GlobalConfig.ENABLE_RUMBLE.boolean = it }
-                )
-            }
-        }
-    }
+) = SettingsPage(stringResource(R.string.core_settings), modifier, navigateBack) {
+    intSetting(
+        key = "input_update_rate",
+        title = "Input update rate",
+        summary = "How many times per second input is sent",
+        setting = GlobalConfig.INPUT_UPDATE_RATE,
+        labelsId = R.array.input_update_rate_labels,
+        valuesId = R.array.input_update_rate_values
+    )
+    switchSetting(
+        key = "enable_rumble",
+        title = "Enable Haptic Feedback",
+        summary = "Uses your phone's vibration to simulate controller rumble (may vary by device)",
+        setting = GlobalConfig.ENABLE_RUMBLE
+    )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DisplaySettingsScreen(
     modifier: Modifier = Modifier,
     navigateBack: (() -> Unit)? = null
-) {
-    val topBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    Scaffold(
-        modifier = Modifier
-            .nestedScroll(topBarScrollBehavior.nestedScrollConnection)
-            .then(modifier), topBar = {
-            LargeTopAppBar(title = {
-                Text(
-                    text = stringResource(R.string.display_settings)
-                )
-            }, scrollBehavior = topBarScrollBehavior, navigationIcon = {
-                if (navigateBack != null) {
-                    IconButton(onClick = navigateBack) {
-                        Icon(
-                            painterResource(id = R.drawable.ic_keyboard_arrow_left),
-                            contentDescription = null
-                        )
-                    }
-                }
-            })
-        }) { contentPadding ->
-
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(contentPadding),
-        ) {
-            item(key = "show_latency") {
-                SwitchSetting(
-                    title = "Show Latency",
-                    value = { GlobalConfig.SHOW_LATENCY.boolean },
-                    onValueChange = { GlobalConfig.SHOW_LATENCY.boolean = it }
-                )
-            }
-
-            item(key = "orientation_mode") {
-                IntSetting(
-                    title = "Orientation",
-                    value = { GlobalConfig.ORIENTATION_MODE.int },
-                    onValueChange = { GlobalConfig.ORIENTATION_MODE.int = it },
-                    labelsId = R.array.orientation_mode_labels,
-                    valuesId = R.array.orientation_mode_values
-                )
-            }
-        }
-    }
+) = SettingsPage(stringResource(R.string.display_settings), modifier, navigateBack) {
+    switchSetting("show_latency", "Show Latency", GlobalConfig.SHOW_LATENCY)
+    intSetting(
+        key = "orientation_mode",
+        title = "Orientation",
+        setting = GlobalConfig.ORIENTATION_MODE,
+        labelsId = R.array.orientation_mode_labels,
+        valuesId = R.array.orientation_mode_values
+    )
+    floatSetting(
+        key = "stmc_sensitivity",
+        title = "Swipe to move camera sensitivity",
+        summary = "Controls how fast the camera turns when you swipe on the screen. Higher values turn the camera more for the same swipe; lower values give finer, more precise control",
+        setting = GlobalConfig.STMC_SENSITIVITY
+    )
 }
 
 @Preview
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ThemeSettingsScreen(
     modifier: Modifier = Modifier,
     navigateBack: (() -> Unit)? = null
+) = SettingsPage(stringResource(R.string.theme_settings), modifier, navigateBack) {
+    intSetting(
+        key = "theme_mode",
+        title = "Theme mode",
+        setting = GlobalConfig.THEME_MODE,
+        labelsId = R.array.theme_mode_labels,
+        valuesId = R.array.theme_mode_values
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsPage(
+    title: String,
+    modifier: Modifier = Modifier,
+    navigateBack: (() -> Unit)? = null,
+    content: LazyListScope.() -> Unit
 ) {
-    val topBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     Scaffold(
         modifier = Modifier
-            .nestedScroll(topBarScrollBehavior.nestedScrollConnection)
-            .then(modifier), topBar = {
-            LargeTopAppBar(title = {
-                Text(
-                    text = stringResource(R.string.theme_settings)
-                )
-            }, scrollBehavior = topBarScrollBehavior, navigationIcon = {
-                if (navigateBack != null) {
-                    IconButton(onClick = navigateBack) {
-                        Icon(
-                            painterResource(id = R.drawable.ic_keyboard_arrow_left),
-                            contentDescription = null
-                        )
+            .nestedScroll(scrollBehavior.nestedScrollConnection)
+            .then(modifier),
+        topBar = {
+            LargeTopAppBar(
+                title = { Text(title) },
+                scrollBehavior = scrollBehavior,
+                navigationIcon = {
+                    if (navigateBack != null) {
+                        IconButton(onClick = navigateBack) {
+                            Icon(painterResource(R.drawable.ic_keyboard_arrow_left), null)
+                        }
                     }
                 }
-            })
-        }) { contentPadding ->
-
+            )
+        }
+    ) { contentPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(contentPadding),
-        ) {
-            item(key = "theme_mode") {
-                IntSetting(
-                    title = "Theme mode",
-                    value = { GlobalConfig.THEME_MODE.int },
-                    onValueChange = { GlobalConfig.THEME_MODE.int = it },
-                    labelsId = R.array.theme_mode_labels,
-                    valuesId = R.array.theme_mode_values
-                )
-            }
-        }
+            content = content
+        )
     }
+}
+
+fun LazyListScope.homePreference(
+    key: String,
+    @StringRes title: Int,
+    @StringRes description: Int,
+    @DrawableRes icon: Int,
+    onClick: () -> Unit
+) = item(key = key) {
+    HomePreference(
+        title = stringResource(title),
+        icon = { Icon(painterResource(icon), null) },
+        description = stringResource(description),
+        onClick = onClick
+    )
+}
+
+fun LazyListScope.navPreference(
+    key: String,
+    @StringRes title: Int,
+    onClick: () -> Unit
+) = item(key = key) {
+    RegularPreference(title = stringResource(title), onClick = onClick)
+}
+
+fun LazyListScope.intSetting(
+    key: String,
+    title: String,
+    setting: GlobalConfig.Setting<Int>,
+    @ArrayRes labelsId: Int,
+    @ArrayRes valuesId: Int,
+    summary: String? = null
+) = item(key = key) {
+    IntSetting(title, setting, labelsId, valuesId, summary)
+}
+
+fun LazyListScope.floatSetting(
+    key: String,
+    title: String,
+    setting: GlobalConfig.Setting<Float>,
+    summary: String? = null,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f
+) = item(key = key) {
+    FloatSetting(title, setting, summary, valueRange)
+}
+
+fun LazyListScope.switchSetting(
+    key: String,
+    title: String,
+    setting: GlobalConfig.Setting<Boolean>,
+    summary: String? = null
+) = item(key = key) {
+    SwitchSetting(title, setting, summary)
 }
 
 @Composable
 fun IntSetting(
     title: String,
-    summary: String? = null,
-    value: () -> Int,
-    onValueChange: (Int) -> Unit,
-    labelsId: Int,
-    valuesId: Int
+    setting: GlobalConfig.Setting<Int>,
+    @ArrayRes labelsId: Int,
+    @ArrayRes valuesId: Int,
+    summary: String? = null
 ) {
     val context = LocalContext.current
-
-    val labels = context.resources.getStringArray(labelsId)
-    val values = context.resources.getIntArray(valuesId)
-
-    val options = remember {
-        values.mapIndexed { index, value ->
-            IntOption(
-                value = value,
-                label = labels.getOrElse(index) { value.toString() }
-            )
+    val options = remember(labelsId, valuesId) {
+        val labels = context.resources.getStringArray(labelsId)
+        context.resources.getIntArray(valuesId).mapIndexed { index, value ->
+            IntOption(value, labels.getOrElse(index) { value.toString() })
         }
     }
 
-    var currentValue by rememberSaveable { mutableIntStateOf(value()) }
+    val current by setting.flow.collectAsState(initial = setting.value)
 
     SingleSelectionDialog(
-        currentValue = options.first { it.value == currentValue },
+        currentValue = options.firstOrNull { it.value == current } ?: options.first(),
         values = options,
         icon = null,
         title = title,
-        onValueChange = { option: IntOption ->
-            currentValue = option.value
-            onValueChange(option.value)
-        },
+        onValueChange = { option: IntOption -> setting.value = option.value },
         subtitle = summary?.let { { PreferenceSubtitle(it) } },
         valueToText = { option -> option.label }
     )
 }
 
 @Composable
+fun FloatSetting(
+    title: String,
+    setting: GlobalConfig.Setting<Float>,
+    summary: String? = null,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f
+) {
+    val current by setting.flow.collectAsState(initial = setting.value)
+
+    SliderPreference(
+        title = title,
+        value = current,
+        onValueChange = { setting.value = it },
+        subtitle = summary,
+        valueRange = valueRange,
+    )
+}
+
+@Composable
 fun SwitchSetting(
     title: String,
-    summary: String? = null,
-    value: () -> Boolean,
-    onValueChange: (Boolean) -> Unit
+    setting: GlobalConfig.Setting<Boolean>,
+    summary: String? = null
 ) {
-    var checked by rememberSaveable { mutableStateOf(value()) }
+    val checked by setting.flow.collectAsState(initial = setting.value)
 
     SwitchPreference(
         checked = checked,
         title = title,
-        onClick = {
-            checked = !checked
-            onValueChange(checked)
-        }
+        onClick = { setting.value = !checked }
     )
 }

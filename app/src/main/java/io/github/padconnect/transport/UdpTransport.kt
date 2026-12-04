@@ -64,7 +64,7 @@ class UdpTransport(
 
         Log.i(LOG_TAG, "senderThread Started")
         while (isRunning) {
-            val intervalNs = 1_000_000_000L / GlobalConfig.INPUT_UPDATE_RATE.int
+            val intervalNs = 1_000_000_000L / GlobalConfig.INPUT_UPDATE_RATE.value
             sendBuffer.clear()
             sendBuffer.put(0) // type = input
             synchronized(stateLock) {

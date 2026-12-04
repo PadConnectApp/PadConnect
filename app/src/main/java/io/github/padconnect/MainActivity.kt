@@ -137,7 +137,7 @@ fun HomeNavGraph(navController: NavHostController, viewModel: GPEmulationViewMod
     
     NavHost(
         navController = navController,
-        startDestination = if (GlobalConfig.INITIAL_SETUP_FINISHED.boolean) "HOME" else "SETUP",
+        startDestination = if (GlobalConfig.INITIAL_SETUP_FINISHED.value) "HOME" else "SETUP",
         enterTransition = {
             slideInHorizontally(animSpec, initialOffsetX = { it }) + fadeIn()
         },
@@ -229,5 +229,5 @@ enum class AppDestinations(
     val icon: Int,
 ) {
     HOME("Layouts", R.drawable.ic_home),
-    SETTINGS("Settings", io.github.compose_preferences.R.drawable.ic_settings),
+    SETTINGS("Settings", R.drawable.ic_settings),
 }

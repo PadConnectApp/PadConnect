@@ -85,7 +85,7 @@ fun SetupScreen(viewModel: GPEmulationViewModel? = null, navigateTo: ((String) -
             buttonText = "Done",
             buttonAction = {
                 navigateTo?.invoke("HOME")
-                GlobalConfig.INITIAL_SETUP_FINISHED.boolean = true
+                GlobalConfig.INITIAL_SETUP_FINISHED.value = true
             },
             url = null
         )
@@ -190,7 +190,7 @@ fun SetupScreen(viewModel: GPEmulationViewModel? = null, navigateTo: ((String) -
                         },
                         enabled = currentStep < steps.lastIndex
                     ) {
-                        Icon(painter = painterResource(io.github.compose_preferences.R.drawable.ic_keyboard_arrow_right), contentDescription = "Next")
+                        Icon(painter = painterResource(R.drawable.ic_keyboard_arrow_right), contentDescription = "Next")
                     }
                 }
             }

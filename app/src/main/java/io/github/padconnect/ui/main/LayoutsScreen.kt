@@ -9,7 +9,6 @@
 package io.github.padconnect.ui.main
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -68,8 +67,8 @@ import io.github.padconnect.utils.ControllerLayout
 import io.github.padconnect.utils.LayoutStorage
 import io.github.padconnect.viewmodel.GPEmulationViewModel
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LayoutsScreen(navigateTo: (String) -> Unit, viewModel: GPEmulationViewModel) {
     val context = LocalContext.current
@@ -101,7 +100,7 @@ fun LayoutsScreen(navigateTo: (String) -> Unit, viewModel: GPEmulationViewModel)
 
             LaunchedEffect(isActive, expanded) {
                 if (expanded) {
-                    delay(3000)
+                    delay(3000.milliseconds)
                     expanded = false
                 }
             }
@@ -176,7 +175,6 @@ fun LayoutsScreen(navigateTo: (String) -> Unit, viewModel: GPEmulationViewModel)
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun LayoutCard(
     layout: ControllerLayout,
@@ -205,10 +203,6 @@ private fun LayoutCard(
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(layout.name, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "Type: XInput, Method: Wifi",
-                    style = MaterialTheme.typography.bodySmall
-                )
             }
 
             DropdownMenu(
@@ -225,7 +219,7 @@ private fun LayoutCard(
                 )
                 HorizontalDivider()
                 DropdownMenuItem(
-                    leadingIcon = { Icon(painter = painterResource(io.github.compose_preferences.R.drawable.ic_delete), contentDescription = "Delete Layout") },
+                    leadingIcon = { Icon(painter = painterResource(R.drawable.ic_delete), contentDescription = "Delete Layout") },
                     text = { Text("Delete") },
                     onClick = {
                         menuExpanded = false

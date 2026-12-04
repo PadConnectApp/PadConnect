@@ -75,7 +75,7 @@ class GPEmulationViewModel : ViewModel() {
             while (isActive && !_isTransportConnected.value) {
                 val result = DiscoverySender.discoverReceiver(
                     buildClientFeatures(
-                        enableRumble = GlobalConfig.ENABLE_RUMBLE.boolean,
+                        enableRumble = GlobalConfig.ENABLE_RUMBLE.value,
                         showLatency = true // important to show receiver status
                     )
                 )
@@ -130,7 +130,7 @@ class GPEmulationViewModel : ViewModel() {
 
     private fun observeFeatures() {
         viewModelScope.launch {
-            GlobalConfig.enableRumbleFlow
+            GlobalConfig.ENABLE_RUMBLE.flow
                 .distinctUntilChanged()
                 .collect { _ ->
                     if (_isTransportConnected.value) (transport as? UdpTransport)?.stop()

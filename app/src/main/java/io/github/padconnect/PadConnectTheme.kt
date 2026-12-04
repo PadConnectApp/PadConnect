@@ -185,7 +185,7 @@ fun PadConnectTheme(
     val view = LocalView.current
     val activity = view.context as? Activity
 
-    val themeMode by GlobalConfig.themeMode.collectAsState(initial = 0)
+    val themeMode by GlobalConfig.THEME_MODE.flow.collectAsState(initial = 0)
     val useDynamicColors: Boolean = themeMode == 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val darkTheme: Boolean = isSystemInDarkTheme() && themeMode != 1
 

@@ -28,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerId
@@ -57,6 +56,7 @@ import io.github.padconnect.utils.LayoutStorage
 import io.github.padconnect.utils.LayoutStorage.updateElement
 import io.github.padconnect.utils.settings.GlobalConfig
 import io.github.padconnect.viewmodel.GPEmulationViewModel
+import kotlin.math.abs
 
 @SuppressLint("UnusedBoxWithConstraintsScope", "SourceLockedOrientationActivity")
 @Composable
@@ -67,7 +67,7 @@ fun GPEmulationScreen(
 ) {
     val context = LocalContext.current
 
-    val orientationMode by GlobalConfig.orientationModeFlow.collectAsState(0)
+    val orientationMode by GlobalConfig.ORIENTATION_MODE.flow.collectAsState(0)
 
     var eLayout by remember {
         mutableStateOf(layout)
@@ -133,7 +133,7 @@ fun GPEmulationScreen(
         }
     }
 
-    val showLatencyIndicator by GlobalConfig.showLatencyFlow.collectAsState(true)
+    val showLatencyIndicator by GlobalConfig.SHOW_LATENCY.flow.collectAsState(true)
 
     FullScreen()
     BoxWithConstraints(
@@ -152,14 +152,31 @@ fun GPEmulationScreen(
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     var cameraPointer: PointerId? = null
-                    var lastPos = Offset.Zero
-                    var currentVelocityX = 0f
-                    var currentVelocityY = 0f
-                    val sensitivity = 0.02f
+
+                    val sensitivity = GlobalConfig.STMC_SENSITIVITY.value
+                    val smoothing = 0.5f
+                    val deadZonePx = 0.5f
+                    val idleTimeoutMs = 32L
+
+                    var smoothX = 0f
+                    var smoothY = 0f
 
                     while (true) {
                         if (isEditMode) return@awaitPointerEventScope
-                        val event = awaitPointerEvent()
+
+                        val event = if (cameraPointer != null) {
+                            withTimeoutOrNull(idleTimeoutMs) { awaitPointerEvent() }
+                        } else {
+                            awaitPointerEvent()
+                        }
+
+                        if (event == null) {
+                            smoothX = 0f; smoothY = 0f
+                            viewModel.transport?.setRightAxis(0f, 0f)
+                            continue
+                        }
+
+                        var cameraMovedThisEvent = false
 
                         event.changes.forEach { change ->
                             if (change.changedToDown()) {
@@ -171,6 +188,7 @@ fun GPEmulationScreen(
                                     activeButtonPointers[change.id] = hit
                                     viewModel.transport?.setButton(hit.key.id, true)
                                     controlPointers.add(change.id)
+                                    change.consume()
                                     return@forEach
                                 }
                             }
@@ -182,65 +200,53 @@ fun GPEmulationScreen(
                                     .firstOrNull { it.value.contains(change.position) }
                                     ?.key
 
-                                if (hit != oldButton) {
-                                    hit?.let { hit ->
-                                        oldButton?.let {
-                                            viewModel.transport?.setButton(it.key.id, false)
-                                        }
-                                        if (hit.enabled) viewModel.transport?.setButton(
-                                            hit.key.id,
-                                            true
-                                        )
-                                    }
-
-                                    if (hit != null) {
-                                        activeButtonPointers[change.id] = hit
-                                    }
+                                if (hit != null && hit != oldButton) {
+                                    oldButton?.let { viewModel.transport?.setButton(it.key.id, false) }
+                                    if (hit.enabled) viewModel.transport?.setButton(hit.key.id, true)
+                                    activeButtonPointers[change.id] = hit
                                 }
-
+                                change.consume()
                                 return@forEach
                             }
 
-                            if (change.changedToUp()) {
-                                if (activeButtonPointers.containsKey(change.id)) {
-                                    activeButtonPointers[change.id]?.let {
-                                        viewModel.transport?.setButton(it.key.id, false)
-                                    }
-                                    activeButtonPointers.remove(change.id)
-                                    controlPointers.remove(change.id)
-                                    return@forEach
+                            if (change.changedToUp() && activeButtonPointers.containsKey(change.id)) {
+                                activeButtonPointers[change.id]?.let {
+                                    viewModel.transport?.setButton(it.key.id, false)
                                 }
+                                activeButtonPointers.remove(change.id)
+                                controlPointers.remove(change.id)
+                                change.consume()
+                                return@forEach
                             }
 
-                            if (cameraPointer == null && change.pressed && !controlPointers.contains(
+                            if (cameraPointer == null && change.changedToDown() && !controlPointers.contains(
                                     change.id
                                 )
                             ) {
                                 cameraPointer = change.id
-                                lastPos = change.position
+                                smoothX = 0f; smoothY = 0f
                             }
 
-                            if (change.id == cameraPointer && change.pressed) {
-                                val delta = change.position - lastPos
-                                lastPos = change.position
+                            if (change.id == cameraPointer) {
+                                if (change.pressed) {
+                                    val delta = change.position - change.previousPosition
+                                    val dx = if (abs(delta.x) < deadZonePx) 0f else delta.x
+                                    val dy = if (abs(delta.y) < deadZonePx) 0f else delta.y
 
-                                currentVelocityX += delta.x * sensitivity
-                                currentVelocityY -= delta.y * sensitivity
+                                    val targetX = (dx * sensitivity).coerceIn(-1f, 1f)
+                                    val targetY = (-dy * sensitivity).coerceIn(-1f, 1f)
 
-                                currentVelocityX = currentVelocityX.coerceIn(-1f, 1f)
-                                currentVelocityY = currentVelocityY.coerceIn(-1f, 1f)
+                                    smoothX = smoothX * smoothing + targetX * (1f - smoothing)
+                                    smoothY = smoothY * smoothing + targetY * (1f - smoothing)
 
-                                viewModel.transport?.setRightAxis(
-                                    currentVelocityX,
-                                    currentVelocityY
-                                )
-                            }
-
-                            if (change.id == cameraPointer && !change.pressed) {
-                                cameraPointer = null
-                                currentVelocityX = 0f
-                                currentVelocityY = 0f
-                                viewModel.transport?.setRightAxis(0f, 0f)
+                                    viewModel.transport?.setRightAxis(smoothX, smoothY)
+                                    cameraMovedThisEvent = true
+                                    change.consume()
+                                } else {
+                                    cameraPointer = null
+                                    smoothX = 0f; smoothY = 0f
+                                    viewModel.transport?.setRightAxis(0f, 0f)
+                                }
                             }
                         }
                     }
