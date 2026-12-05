@@ -28,6 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -68,8 +69,15 @@ fun EditPanel(
     val isAllSelected = element == null
     val referenceElement = element ?: allElements.firstOrNull()
 
-    val currentSize = referenceElement?.size ?: 0.15f
-    val currentOpacity = referenceElement?.opacity ?: 0.5f
+    val sizeState = rememberSliderState(
+        referenceElement?.size ?: 0.15f,
+        trackRange = 0.05f..0.3f
+    )
+    val opacityState = rememberSliderState(
+        referenceElement?.opacity ?: 0.5f,
+        trackRange = 0.1f..1f
+    )
+
     val currentEnabled = referenceElement?.enabled ?: true
 
     Box(
@@ -161,8 +169,9 @@ fun EditPanel(
                 )
 
                 Slider(
-                    value = currentSize,
+                    state = sizeState,
                     onValueChange = { value ->
+                        sizeState.value = value
                         if (isAllSelected) {
                             onUpdateAll(value, null, null)
                         } else {
@@ -174,8 +183,7 @@ fun EditPanel(
                                 }
                             }
                         }
-                    },
-                    valueRange = 0.05f..0.3f
+                    }
                 )
 
                 Spacer(Modifier.height(12.dp))
@@ -186,8 +194,9 @@ fun EditPanel(
                 )
 
                 Slider(
-                    value = currentOpacity,
+                    state = opacityState,
                     onValueChange = { value ->
+                        opacityState.value = value
                         if (isAllSelected) {
                             onUpdateAll(null, value, null)
                         } else {
@@ -199,8 +208,7 @@ fun EditPanel(
                                 }
                             }
                         }
-                    },
-                    valueRange = 0.1f..1f
+                    }
                 )
 
                 Spacer(Modifier.height(12.dp))
