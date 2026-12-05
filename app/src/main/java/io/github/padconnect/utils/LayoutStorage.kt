@@ -80,6 +80,14 @@ object LayoutStorage {
                     size = 0.18f,
                     opacity = 0.8f
                 ),
+                AnalogStickElement(
+                    id = "right_analog_stick",
+                    x = 0.59f,
+                    y = 0.73f,
+                    size = 0.10f,
+                    opacity = 0.8f,
+                    enabled = false
+                ),
 
                 DPadElement(
                     id = "dpad",

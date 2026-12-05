@@ -29,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
@@ -49,7 +48,6 @@ import io.github.padconnect.transport.GamepadTransport
 import io.github.padconnect.utils.DPadElement
 import io.github.padconnect.utils.GamepadKey
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun DPad(
     dpad: DPadElement,

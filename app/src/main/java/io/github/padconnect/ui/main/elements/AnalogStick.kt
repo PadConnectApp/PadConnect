@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -40,10 +39,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.padconnect.transport.GamepadTransport
+import io.github.padconnect.utils.AnalogStick
 import io.github.padconnect.utils.AnalogStickElement
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AnalogStick(
     dpad: AnalogStickElement,
@@ -88,13 +87,6 @@ fun AnalogStick(
             )
             .size(sizeDp)
             .graphicsLayer { alpha = dpad.opacity }
-            .background(
-                when {
-                    !dpad.enabled -> Color.White.copy(alpha = 0.05f)
-                    else -> Color.Transparent
-                },
-                CircleShape
-            )
             .border(
                 width = when {
                     isSelected -> 2.dp
@@ -108,7 +100,7 @@ fun AnalogStick(
                 },
                 shape = CircleShape
             )
-            .visible(if (!isEditMode) dpad.enabled else true)
+            .visible(isEditMode || dpad.enabled)
             .pointerInput(isEditMode) {
                 if (!isEditMode) return@pointerInput
                 detectTapGestures(
@@ -167,7 +159,10 @@ fun AnalogStick(
                                 val x = (clamped.x / radius).coerceIn(-1f, 1f)
                                 val y = (-clamped.y / radius).coerceIn(-1f, 1f)
 
-                                transport?.setLeftAxis(x, y)
+                                if (dpad.id == AnalogStick.LEFT.id)
+                                    transport?.setLeftAxis(x, y)
+                                else
+                                    transport?.setRightAxis(x, y)
                             }
 
                             if (change.id == activePointer && change.changedToUp()) {
@@ -175,24 +170,33 @@ fun AnalogStick(
                                 controlPointers.remove(change.id)
                                 knobOffset = Offset.Zero
 
-                                transport?.setLeftAxis(0f, 0f)
+                                if (dpad.id == AnalogStick.LEFT.id)
+                                    transport?.setLeftAxis(0f, 0f)
+                                else
+                                    transport?.setRightAxis(0f, 0f)
                             }
                         }
                     }
                 }
             }
     ) {
-        AnalogStickVisual(knobOffset)
+        AnalogStickVisual(
+            when {
+                dpad.enabled -> Color.White.copy(alpha = 0.15f)
+                else -> Color.Transparent
+            },
+            knobOffset
+        )
     }
 }
 
 @Composable
-private fun AnalogStickVisual(knobOffset: Offset) {
+private fun AnalogStickVisual(background: Color, knobOffset: Offset) {
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                Color.White.copy(alpha = 0.15f),
+                background,
                 CircleShape
             ),
         contentAlignment = Alignment.Center
