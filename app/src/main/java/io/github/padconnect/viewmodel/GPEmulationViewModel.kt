@@ -24,6 +24,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -43,7 +44,8 @@ class GPEmulationViewModel : ViewModel() {
     private var lastUiUpdate = 0L
     private val uiIntervalNs = 1000_000_000L // 1000ms = 1Hz
 
-    var transport: GamepadTransport? = null
+    private val _transport = MutableStateFlow<GamepadTransport?>(null)
+    val transport: StateFlow<GamepadTransport?> = _transport.asStateFlow()
 
     val onLatencyStatsReceive: (Double) -> Unit = { latency ->
         val now = System.nanoTime()
@@ -80,7 +82,7 @@ class GPEmulationViewModel : ViewModel() {
                     )
                 )
 
-                if (result != null && result.host != null) {
+                if (result?.host != null) {
                     Log.i(LOG_TAG, "DISCOVERED: ${result.host}, ${result.port}, features:${result.features}, agreedVersion:${result.agreedVersion}")
 
                     if (result.agreedVersion < DiscoverySender.MIN_SUPPORTED_VERSION) {
@@ -95,9 +97,9 @@ class GPEmulationViewModel : ViewModel() {
                         break
                     }
 
-                    transport = UdpTransport(result.host, result.port, onLatencyStatsReceive)
+                    _transport.value = UdpTransport(result.host, result.port, onLatencyStatsReceive)
                     _isTransportConnected.value = true
-                    (transport as UdpTransport).start()
+                    (_transport.value as UdpTransport).start()
                     Log.i(LOG_TAG, "Successfully connected")
                     break
                 }
@@ -109,15 +111,15 @@ class GPEmulationViewModel : ViewModel() {
         receiverJob?.cancel()
         receiverJob = viewModelScope.launch {
             while (isActive) {
-                val active = (transport as? UdpTransport)?.isReceiverActive() == true
+                val active = (_transport.value as? UdpTransport)?.isReceiverActive() == true
 
                 if (_isReceiverActive.value != active) {
                     _isReceiverActive.value = active
 
                     if (!active && _isTransportConnected.value) {
                         Log.i(LOG_TAG, "Receiver lost! Tearing down and restarting discovery...")
-                        (transport as? UdpTransport)?.stop()
-                        transport = null
+                        (_transport.value as? UdpTransport)?.stop()
+                        _transport.value = null
                         _isTransportConnected.value = false
                         searchReceiver()
                     }
@@ -133,7 +135,7 @@ class GPEmulationViewModel : ViewModel() {
             GlobalConfig.ENABLE_RUMBLE.flow
                 .distinctUntilChanged()
                 .collect { _ ->
-                    if (_isTransportConnected.value) (transport as? UdpTransport)?.stop()
+                    if (_isTransportConnected.value) (_transport.value as? UdpTransport)?.stop()
                 }
         }
     }
@@ -141,6 +143,6 @@ class GPEmulationViewModel : ViewModel() {
     override fun onCleared() {
         searchJob?.cancel()
         receiverJob?.cancel()
-        (transport as? UdpTransport)?.stop()
+        (_transport.value as? UdpTransport)?.stop()
     }
 }

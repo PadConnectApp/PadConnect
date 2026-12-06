@@ -42,6 +42,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.padconnect.dialogs.AlertDialogQueue
 import io.github.padconnect.dialogs.AppDialog
 import io.github.padconnect.dialogs.EditPanel
@@ -66,6 +67,8 @@ fun GPEmulationScreen(
     isEditMode: Boolean = false
 ) {
     val context = LocalContext.current
+
+    val transport by viewModel.transport.collectAsStateWithLifecycle()
 
     val orientationMode by GlobalConfig.ORIENTATION_MODE.flow.collectAsState(0)
 
@@ -172,7 +175,7 @@ fun GPEmulationScreen(
 
                         if (event == null) {
                             smoothX = 0f; smoothY = 0f
-                            viewModel.transport?.setRightAxis(0f, 0f)
+                            transport?.setRightAxis(0f, 0f)
                             continue
                         }
 
@@ -186,7 +189,7 @@ fun GPEmulationScreen(
 
                                 if (hit != null) {
                                     activeButtonPointers[change.id] = hit
-                                    viewModel.transport?.setButton(hit.key.id, true)
+                                    transport?.setButton(hit.key.id, true)
                                     controlPointers.add(change.id)
                                     change.consume()
                                     return@forEach
@@ -201,8 +204,8 @@ fun GPEmulationScreen(
                                     ?.key
 
                                 if (hit != null && hit != oldButton) {
-                                    oldButton?.let { viewModel.transport?.setButton(it.key.id, false) }
-                                    if (hit.enabled) viewModel.transport?.setButton(hit.key.id, true)
+                                    oldButton?.let { transport?.setButton(it.key.id, false) }
+                                    if (hit.enabled) transport?.setButton(hit.key.id, true)
                                     activeButtonPointers[change.id] = hit
                                 }
                                 change.consume()
@@ -211,7 +214,7 @@ fun GPEmulationScreen(
 
                             if (change.changedToUp() && activeButtonPointers.containsKey(change.id)) {
                                 activeButtonPointers[change.id]?.let {
-                                    viewModel.transport?.setButton(it.key.id, false)
+                                    transport?.setButton(it.key.id, false)
                                 }
                                 activeButtonPointers.remove(change.id)
                                 controlPointers.remove(change.id)
@@ -239,13 +242,13 @@ fun GPEmulationScreen(
                                     smoothX = smoothX * smoothing + targetX * (1f - smoothing)
                                     smoothY = smoothY * smoothing + targetY * (1f - smoothing)
 
-                                    viewModel.transport?.setRightAxis(smoothX, smoothY)
+                                    transport?.setRightAxis(smoothX, smoothY)
                                     cameraMovedThisEvent = true
                                     change.consume()
                                 } else {
                                     cameraPointer = null
                                     smoothX = 0f; smoothY = 0f
-                                    viewModel.transport?.setRightAxis(0f, 0f)
+                                    transport?.setRightAxis(0f, 0f)
                                 }
                             }
                         }
@@ -280,7 +283,7 @@ fun GPEmulationScreen(
 
                 is AnalogStickElement -> AnalogStick(
                     dpad = element,
-                    transport = viewModel.transport,
+                    transport = transport,
                     screenWidth = maxWidth,
                     screenHeight = maxHeight,
                     controlPointers = controlPointers,
@@ -298,7 +301,7 @@ fun GPEmulationScreen(
 
                 is DPadElement -> DPad(
                     dpad = element,
-                    transport = viewModel.transport,
+                    transport = transport,
                     screenWidth = maxWidth,
                     screenHeight = maxHeight,
                     controlPointers = controlPointers,
