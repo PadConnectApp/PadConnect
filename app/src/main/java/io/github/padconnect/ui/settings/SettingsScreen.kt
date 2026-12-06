@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
@@ -35,13 +34,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.padconnect.R
 import io.github.padconnect.ui.settings.core.PreferenceSubtitle
 import io.github.padconnect.ui.settings.preference.HomePreference
 import io.github.padconnect.ui.settings.preference.RegularPreference
 import io.github.padconnect.ui.settings.preference.SingleSelectionDialog
 import io.github.padconnect.ui.settings.preference.SliderPreference
 import io.github.padconnect.ui.settings.preference.SwitchPreference
-import io.github.padconnect.R
 import io.github.padconnect.utils.settings.GlobalConfig
 
 data class IntOption(
@@ -116,21 +116,38 @@ fun CoreSettingsScreen(
 fun DisplaySettingsScreen(
     modifier: Modifier = Modifier,
     navigateBack: (() -> Unit)? = null
-) = SettingsPage(stringResource(R.string.display_settings), modifier, navigateBack) {
-    switchSetting("show_latency", "Show Latency", GlobalConfig.SHOW_LATENCY)
-    intSetting(
-        key = "orientation_mode",
-        title = "Orientation",
-        setting = GlobalConfig.ORIENTATION_MODE,
-        labelsId = R.array.orientation_mode_labels,
-        valuesId = R.array.orientation_mode_values
+) {
+    val isStmcDisabled by GlobalConfig.DISABLE_STMC.flow.collectAsStateWithLifecycle(
+        initialValue = GlobalConfig.DISABLE_STMC.value
     )
-    floatSetting(
-        key = "stmc_sensitivity",
-        title = "Swipe to move camera sensitivity",
-        summary = "Controls how fast the camera turns when you swipe on the screen. Higher values turn the camera more for the same swipe; lower values give finer, more precise control",
-        setting = GlobalConfig.STMC_SENSITIVITY
-    )
+
+    SettingsPage(stringResource(R.string.display_settings), modifier, navigateBack) {
+        switchSetting(
+            "show_latency",
+            "Show Latency",
+            GlobalConfig.SHOW_LATENCY
+        )
+        intSetting(
+            key = "orientation_mode",
+            title = "Orientation",
+            setting = GlobalConfig.ORIENTATION_MODE,
+            labelsId = R.array.orientation_mode_labels,
+            valuesId = R.array.orientation_mode_values
+        )
+        switchSetting(
+            "disable_stmc",
+            "Disable swipe to move camera (STMC)",
+            GlobalConfig.DISABLE_STMC
+        )
+
+        floatSetting(
+            enabled = !isStmcDisabled,
+            key = "stmc_sensitivity",
+            title = "Swipe to move camera sensitivity",
+            summary = "Controls how fast the camera turns when you swipe on the screen. Higher values turn the camera more for the same swipe; lower values give finer, more precise control",
+            setting = GlobalConfig.STMC_SENSITIVITY
+        )
+    }
 }
 
 @Preview
@@ -148,7 +165,6 @@ fun ThemeSettingsScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsPage(
     title: String,
@@ -223,18 +239,20 @@ fun LazyListScope.floatSetting(
     title: String,
     setting: GlobalConfig.Setting<Float>,
     summary: String? = null,
+    enabled: Boolean = true,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f
 ) = item(key = key) {
-    FloatSetting(title, setting, summary, valueRange)
+    FloatSetting(title, setting, summary, enabled, valueRange)
 }
 
 fun LazyListScope.switchSetting(
     key: String,
     title: String,
     setting: GlobalConfig.Setting<Boolean>,
-    summary: String? = null
+    summary: String? = null,
+    enabled: Boolean = true
 ) = item(key = key) {
-    SwitchSetting(title, setting, summary)
+    SwitchSetting(title, setting, summary, enabled)
 }
 
 @Composable
@@ -271,11 +289,13 @@ fun FloatSetting(
     title: String,
     setting: GlobalConfig.Setting<Float>,
     summary: String? = null,
+    enabled: Boolean = true,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f
 ) {
     val current by setting.flow.collectAsState(initial = setting.value)
 
     SliderPreference(
+        enabled = enabled,
         title = title,
         value = current,
         onValueChange = { setting.value = it },
@@ -288,11 +308,13 @@ fun FloatSetting(
 fun SwitchSetting(
     title: String,
     setting: GlobalConfig.Setting<Boolean>,
-    summary: String? = null
+    summary: String? = null,
+    enabled: Boolean = true
 ) {
     val checked by setting.flow.collectAsState(initial = setting.value)
 
     SwitchPreference(
+        enabled = enabled,
         checked = checked,
         title = title,
         onClick = { setting.value = !checked }

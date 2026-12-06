@@ -222,6 +222,8 @@ fun GPEmulationScreen(
                                 return@forEach
                             }
 
+                            if (GlobalConfig.DISABLE_STMC.value) return@forEach
+
                             if (cameraPointer == null && change.changedToDown() && !controlPointers.contains(
                                     change.id
                                 )

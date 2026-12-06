@@ -33,6 +33,7 @@ data class ConfigModel(
     // Advanced Settings (Display)
     val showLatency: Boolean = true,
     val orientationMode: Int = 0,
+    val disableStmc: Boolean = false,
     val stmcSensitivity: Float = 0.06f,
     // Theme Settings
     val themeMode: Int = 0
@@ -96,6 +97,7 @@ object GlobalConfig {
     // Advanced Settings (Display)
     val SHOW_LATENCY = Setting({ it.showLatency }) { copy(showLatency = it) }
     val ORIENTATION_MODE = Setting({ it.orientationMode }) { copy(orientationMode = it) }
+    val DISABLE_STMC = Setting({ it.disableStmc }) { copy(disableStmc = it) }
     val STMC_SENSITIVITY = Setting({ it.stmcSensitivity }) { copy(stmcSensitivity = it) }
 
     // Theme Settings
