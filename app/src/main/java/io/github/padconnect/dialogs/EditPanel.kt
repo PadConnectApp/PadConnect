@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -69,14 +70,18 @@ fun EditPanel(
     val isAllSelected = element == null
     val referenceElement = element ?: allElements.firstOrNull()
 
-    val sizeState = rememberSliderState(
-        referenceElement?.size ?: 0.15f,
-        trackRange = 0.05f..0.3f
-    )
-    val opacityState = rememberSliderState(
-        referenceElement?.opacity ?: 0.5f,
-        trackRange = 0.1f..1f
-    )
+    val sizeState = key(referenceElement?.id) {
+        rememberSliderState(
+            referenceElement?.size ?: 0.15f,
+            trackRange = 0.05f..0.3f
+        )
+    }
+    val opacityState = key(referenceElement?.id) {
+        rememberSliderState(
+            referenceElement?.opacity ?: 0.5f,
+            trackRange = 0.1f..1f
+        )
+    }
 
     val currentEnabled = referenceElement?.enabled ?: true
 
