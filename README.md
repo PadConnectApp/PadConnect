@@ -172,7 +172,7 @@ PadConnectReceiver/
 * [x] decouple online or offline detection behaviour from latency indicator
 * [x] Allow to reset controller customisations
 * [ ] Make layout configurable at the moment the user creating
-* [ ] Make setup screen smart to give the most latest compatible receiver version link
+* [x] Make setup screen smart to give the most latest compatible receiver version link
 ---
 
 ## Notes
