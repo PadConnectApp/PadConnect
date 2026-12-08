@@ -8,6 +8,7 @@
 
 package io.github.padconnect
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -19,6 +20,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -28,6 +37,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
@@ -98,21 +109,33 @@ fun PadConnectApp(viewmodel: GPEmulationViewModel) {
 
     AlertDialogHost()
 
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    val layoutType = when {
+        !showBottomBar -> NavigationSuiteType.None
+        isLandscape -> NavigationSuiteType.NavigationRail
+        else -> NavigationSuiteType.ShortNavigationBarCompact
+    }
+
     NavigationSuiteScaffold(
-        layoutType = if (showBottomBar) NavigationSuiteType.NavigationBar else NavigationSuiteType.None,
+        layoutType = layoutType,
         navigationSuiteItems = {
-            AppDestinations.entries.forEach {
+            AppDestinations.entries.forEach { destination ->
                 item(
-                    icon = { Icon(painterResource(it.icon), contentDescription = it.label) },
-                    label = { Text(it.label) },
-                    selected = it == selectedDestination,
+                    icon = {
+                        Icon(
+                            painter = painterResource(destination.icon),
+                            contentDescription = destination.label
+                        )
+                    },
+                    label = { Text(destination.label) },
+                    selected = destination == selectedDestination,
                     alwaysShowLabel = false,
                     onClick = {
-                        if (currentRoute != it.name) {
-                            navController.navigate(it.name) {
-                                popUpTo(AppDestinations.HOME.name) {
-                                    saveState = true
-                                }
+                        if (currentRoute != destination.name) {
+                            navController.navigate(destination.name) {
+                                popUpTo(AppDestinations.HOME.name) { saveState = true }
                                 launchSingleTop = true
                                 restoreState = true
                             }
@@ -122,7 +145,22 @@ fun PadConnectApp(viewmodel: GPEmulationViewModel) {
             }
         }
     ) {
-        HomeNavGraph(navController, viewmodel)
+        val consumedInsets = when (layoutType) {
+            NavigationSuiteType.ShortNavigationBarCompact,
+            NavigationSuiteType.ShortNavigationBarMedium,
+            NavigationSuiteType.NavigationBar -> WindowInsets.navigationBars
+            NavigationSuiteType.NavigationRail,
+            NavigationSuiteType.WideNavigationRailCollapsed -> WindowInsets.systemBars.only(WindowInsetsSides.Start)
+            else -> WindowInsets(0, 0, 0, 0)
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .consumeWindowInsets(consumedInsets)
+        ) {
+            HomeNavGraph(navController, viewmodel)
+        }
     }
 }
 
