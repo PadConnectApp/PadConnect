@@ -8,6 +8,10 @@
 
 package io.github.padconnect.ui.main
 
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,7 +36,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonMenu
+import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,15 +45,19 @@ import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleFloatingActionButton
+import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,7 +76,10 @@ import io.github.padconnect.dialogs.AppDialog
 import io.github.padconnect.utils.ControllerLayout
 import io.github.padconnect.utils.LayoutStorage
 import io.github.padconnect.viewmodel.GPEmulationViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -95,6 +107,53 @@ fun LayoutsScreen(navigateTo: (String) -> Unit, viewModel: GPEmulationViewModel)
     }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    var fabMenuExpanded by rememberSaveable { mutableStateOf(false) }
+
+    var selectedLayoutForExport by remember { mutableStateOf<ControllerLayout?>(null) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        uri?.let {
+            selectedLayoutForExport?.let { exportLayout ->
+                CoroutineScope(Dispatchers.Main).launch {
+                    LayoutStorage.exportLayout(context, it, exportLayout)
+                        .onFailure({ error ->
+                            Toast.makeText(
+                                context,
+                                "Failed to export layout: ${error.message}",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        })
+                }
+            }
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        uri?.let {
+            CoroutineScope(Dispatchers.Main).launch {
+                LayoutStorage.importLayout(context, it)
+                    .onSuccess({ layout ->
+                        reload()
+                        Toast.makeText(
+                            context,
+                            "Successfully imported layout: ${layout.name}",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    })
+                    .onFailure({ error ->
+                        Toast.makeText(
+                            context,
+                            "Failed to import layout: ${error.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    })
+            }
+        }
+    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -124,25 +183,56 @@ fun LayoutsScreen(navigateTo: (String) -> Unit, viewModel: GPEmulationViewModel)
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = {
-                    AlertDialogQueue.show(
-                        AppDialog.Input(
-                            title = "Create Layout",
-                            placeholder = "Name",
-                            isValid = { name -> name.isNotBlank() && layouts.find { it.name == name.trim() } == null },
-                            confirmText = "Create",
-                            onConfirm = { name ->
-                                val all = LayoutStorage.load(context)
-                                all.add(LayoutStorage.createDefault(name.trim()))
-                                LayoutStorage.save(context, all)
-                                reload()
+            FloatingActionButtonMenu(
+                expanded = fabMenuExpanded,
+                button = {
+                    ToggleFloatingActionButton(
+                        checked = fabMenuExpanded,
+                        onCheckedChange = { fabMenuExpanded = !fabMenuExpanded }
+                    ) {
+                        val iconRes by remember {
+                            derivedStateOf {
+                                if (checkedProgress > 0.5f) R.drawable.ic_close else R.drawable.ic_add
                             }
+                        }
+                        Icon(
+                            painter = painterResource(iconRes),
+                            contentDescription = if (fabMenuExpanded) "Close menu" else "Open Menu",
+                            modifier = Modifier.animateIcon({ checkedProgress })
                         )
-                    )
+                    }
                 }
             ) {
-                Icon(painter = painterResource(R.drawable.ic_add), contentDescription = "Create Layout")
+                FloatingActionButtonMenuItem(
+                    onClick = {
+                        fabMenuExpanded = false
+                        AlertDialogQueue.show(
+                            AppDialog.Input(
+                                title = "Create Layout",
+                                placeholder = "Name",
+                                isValid = { name -> name.isNotBlank() && layouts.none { it.name == name.trim() } },
+                                confirmText = "Create",
+                                onConfirm = { name ->
+                                    val all = LayoutStorage.load(context)
+                                    all.add(LayoutStorage.createDefault(name.trim()))
+                                    LayoutStorage.save(context, all)
+                                    reload()
+                                }
+                            )
+                        )
+                    },
+                    icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+                    text = { Text("Create Layout") }
+                )
+
+                FloatingActionButtonMenuItem(
+                    onClick = {
+                        fabMenuExpanded = false
+                        importLauncher.launch(arrayOf("application/json"))
+                    },
+                    icon = { Icon(painterResource(R.drawable.ic_upload), contentDescription = null) },
+                    text = { Text("Import Layout") }
+                )
             }
         }
     ) { padding ->
@@ -167,16 +257,20 @@ fun LayoutsScreen(navigateTo: (String) -> Unit, viewModel: GPEmulationViewModel)
             ) {
                 items(layouts) { layout ->
                     LayoutCard(
-                        layout,
-                        { navigateTo.invoke("emulation/${it.name}/${false}") },
+                        layout = layout,
+                        onClick = { navigateTo.invoke("emulation/${it.name}/${false}") },
+                        onEdit = {
+                            navigateTo.invoke("emulation/${it.name}/${true}")
+                        },
                         onDelete = { target ->
                             val all = LayoutStorage.load(context)
                             all.removeAll { it.name == target.name }
                             LayoutStorage.save(context, all)
                             reload()
                         },
-                        onEdit = {
-                            navigateTo.invoke("emulation/${it.name}/${true}")
+                        onExport = {
+                            selectedLayoutForExport = it
+                            exportLauncher.launch("${it.name}.json")
                         }
                     )
                 }
@@ -190,6 +284,7 @@ private fun LayoutCard(
     layout: ControllerLayout,
     onClick: (ControllerLayout) -> Unit,
     onEdit: (ControllerLayout) -> Unit,
+    onExport: (ControllerLayout) -> Unit,
     onDelete: (ControllerLayout) -> Unit
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
@@ -225,6 +320,15 @@ private fun LayoutCard(
                     onClick = {
                         menuExpanded = false
                         onEdit(layout)
+                    }
+                )
+                HorizontalDivider()
+                DropdownMenuItem(
+                    leadingIcon = { Icon(painter = painterResource(R.drawable.ic_download), contentDescription = "Export Layout") },
+                    text = { Text("Export") },
+                    onClick = {
+                        menuExpanded = false
+                        onExport(layout)
                     }
                 )
                 HorizontalDivider()

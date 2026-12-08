@@ -9,6 +9,9 @@
 package io.github.padconnect.utils
 
 import android.content.Context
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.io.File
 
@@ -34,6 +37,42 @@ object LayoutStorage {
     fun save(context: Context, layouts: MutableList<ControllerLayout>) {
         val file = File(context.filesDir, FILE_NAME)
         file.writeText(json.encodeToString(layouts))
+    }
+
+    suspend fun exportLayout(
+        context: Context,
+        uri: Uri,
+        layout: ControllerLayout
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        return@withContext runCatching {
+            val jsonString = json.encodeToString(layout)
+            context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+                outputStream.write(jsonString.toByteArray(Charsets.UTF_8))
+            } ?: error("Failed to open output stream")
+        }
+    }
+
+    suspend fun importLayout(
+        context: Context,
+        uri: Uri,
+        saveToStorage: Boolean = true
+    ): Result<ControllerLayout> = withContext(Dispatchers.IO) {
+        return@withContext runCatching {
+            val jsonString = context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                inputStream.bufferedReader(Charsets.UTF_8).readText()
+            } ?: error("Failed to open input stream")
+
+            val importedLayout = json.decodeFromString<ControllerLayout>(jsonString)
+
+            if (saveToStorage) {
+                val currentLayouts = load(context)
+                currentLayouts.removeAll { it.name == importedLayout.name }
+                currentLayouts.add(importedLayout)
+                save(context, currentLayouts)
+            }
+
+            importedLayout
+        }
     }
 
     fun createDefault(name: String): ControllerLayout {
