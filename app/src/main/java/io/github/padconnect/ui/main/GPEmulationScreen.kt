@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -51,6 +52,7 @@ import io.github.padconnect.ui.main.elements.DPad
 import io.github.padconnect.ui.main.elements.GamepadButton
 import io.github.padconnect.utils.AnalogStickElement
 import io.github.padconnect.utils.ButtonElement
+import io.github.padconnect.utils.ControllerElement
 import io.github.padconnect.utils.ControllerLayout
 import io.github.padconnect.utils.DPadElement
 import io.github.padconnect.utils.LayoutStorage
@@ -58,6 +60,7 @@ import io.github.padconnect.utils.LayoutStorage.updateElement
 import io.github.padconnect.utils.settings.GlobalConfig
 import io.github.padconnect.viewmodel.GPEmulationViewModel
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @SuppressLint("UnusedBoxWithConstraintsScope", "SourceLockedOrientationActivity")
 @Composable
@@ -90,6 +93,14 @@ fun GPEmulationScreen(
         eLayout.elements.firstOrNull {
             it.id == selectedElementId
         }
+    }
+
+    var isGridMode by remember { mutableStateOf(false) }
+    val gridColumns = 24
+    val gridRows = 12
+
+    LaunchedEffect(isEditMode) {
+        if (!isEditMode) isGridMode = false
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -262,6 +273,15 @@ fun GPEmulationScreen(
             viewModel,
             modifier = Modifier.align(Alignment.TopStart)
         )
+
+        if (isEditMode && isGridMode) {
+            GridOverlay(
+                columns = gridColumns,
+                rows = gridRows,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+
         eLayout.elements.forEach { element ->
             when (element) {
                 is ButtonElement -> GamepadButton(
@@ -277,9 +297,7 @@ fun GPEmulationScreen(
                         selectedElementId = element.id
                     },
                     onUpdate = { updated ->
-                        eLayout = eLayout.updateElement(updated.id) {
-                            updated
-                        }
+                        eLayout = applyEditUpdate(eLayout, updated, isGridMode, gridColumns, gridRows)
                     }
                 )
 
@@ -295,9 +313,7 @@ fun GPEmulationScreen(
                         selectedElementId = element.id
                     },
                     onUpdate = { updated ->
-                        eLayout = eLayout.updateElement(updated.id) {
-                            updated
-                        }
+                        eLayout = applyEditUpdate(eLayout, updated, isGridMode, gridColumns, gridRows)
                     }
                 )
 
@@ -311,7 +327,7 @@ fun GPEmulationScreen(
                     isSelected = selectedElementId == element.id,
                     onSelect = { selectedElementId = element.id },
                     onUpdate = { updated ->
-                        eLayout = eLayout.updateElement(updated.id) { updated }
+                        eLayout = applyEditUpdate(eLayout, updated, isGridMode, gridColumns, gridRows)
                     }
                 )
             }
@@ -322,9 +338,7 @@ fun GPEmulationScreen(
                 element = selectedElement,
                 allElements = eLayout.elements,
                 onUpdate = { updated ->
-                    eLayout = eLayout.updateElement(updated.id) {
-                        updated
-                    }
+                    eLayout = applyEditUpdate(eLayout, updated, isGridMode, gridColumns, gridRows)
                 },
                 onUpdateAll = { size, opacity, enabled ->
                     var tempLayout = eLayout
@@ -348,7 +362,7 @@ fun GPEmulationScreen(
                                 enabled = enabled ?: el.enabled
                             )
                         }
-                        tempLayout = tempLayout.updateElement(updated.id) { updated }
+                        tempLayout = applyEditUpdate(tempLayout, updated, isGridMode, gridColumns, gridRows)
                     }
                     eLayout = tempLayout
                 },
@@ -371,6 +385,16 @@ fun GPEmulationScreen(
                             }
                         )
                     )
+                },
+                onGridModeToggle = { gridMode ->
+                    isGridMode = gridMode
+                    if (gridMode) {
+                        var snappedLayout = eLayout
+                        eLayout.elements.forEach { el ->
+                            snappedLayout = applyEditUpdate(snappedLayout, el, true, gridColumns, gridRows)
+                        }
+                        eLayout = snappedLayout
+                    }
                 },
                 modifier = Modifier.align(Alignment.BottomCenter)
             )
@@ -406,4 +430,32 @@ private fun LatencyIndicator(viewModel: GPEmulationViewModel, modifier: Modifier
         modifier = modifier.padding(start = 25.dp),
         color = Color.White
     )
+}
+
+private fun snapElementToGrid(
+    element: ControllerElement,
+    columns: Int,
+    rows: Int
+): ControllerElement {
+    val stepX = 1f / columns
+    val stepY = 1f / rows
+    val snappedX = ((element.x / stepX).roundToInt() * stepX).coerceIn(0f, 1f)
+    val snappedY = ((element.y / stepY).roundToInt() * stepY).coerceIn(0f, 1f)
+
+    return when (element) {
+        is ButtonElement -> element.copy(x = snappedX, y = snappedY)
+        is AnalogStickElement -> element.copy(x = snappedX, y = snappedY)
+        is DPadElement -> element.copy(x = snappedX, y = snappedY)
+    }
+}
+
+private fun applyEditUpdate(
+    currentLayout: ControllerLayout,
+    updated: ControllerElement,
+    snap: Boolean,
+    columns: Int,
+    rows: Int
+): ControllerLayout {
+    val finalElement = if (snap) snapElementToGrid(updated, columns, rows) else updated
+    return currentLayout.updateElement(finalElement.id) { finalElement }
 }

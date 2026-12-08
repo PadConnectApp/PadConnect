@@ -77,19 +77,20 @@ fun LayoutsScreen(navigateTo: (String) -> Unit, viewModel: GPEmulationViewModel)
             addAll(LayoutStorage.load(context))
         }
     }
+
+    fun reload() {
+        layouts.clear()
+        layouts.addAll(LayoutStorage.load(context))
+    }
+
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) {
-                LayoutStorage.save(context, layouts)
-            }
+            if (event == Lifecycle.Event.ON_RESUME) reload()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     Scaffold(
@@ -128,8 +129,10 @@ fun LayoutsScreen(navigateTo: (String) -> Unit, viewModel: GPEmulationViewModel)
                             isValid = { name -> name.isNotBlank() && layouts.find { it.name == name.trim() } == null },
                             confirmText = "Create",
                             onConfirm = { name ->
-                                val newLayout = LayoutStorage.createDefault(name)
-                                layouts.add(newLayout)
+                                val all = LayoutStorage.load(context)
+                                all.add(LayoutStorage.createDefault(name.trim()))
+                                LayoutStorage.save(context, all)
+                                reload()
                             }
                         )
                     )
@@ -162,8 +165,11 @@ fun LayoutsScreen(navigateTo: (String) -> Unit, viewModel: GPEmulationViewModel)
                     LayoutCard(
                         layout,
                         { navigateTo.invoke("emulation/${it.name}/${false}") },
-                        onDelete = {
-                            layouts.remove(it)
+                        onDelete = { target ->
+                            val all = LayoutStorage.load(context)
+                            all.removeAll { it.name == target.name }
+                            LayoutStorage.save(context, all)
+                            reload()
                         },
                         onEdit = {
                             navigateTo.invoke("emulation/${it.name}/${true}")

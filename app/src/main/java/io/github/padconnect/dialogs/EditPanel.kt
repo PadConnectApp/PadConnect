@@ -10,6 +10,7 @@ package io.github.padconnect.dialogs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,9 +24,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CheckableDropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
@@ -33,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,6 +63,7 @@ fun EditPanel(
     onUpdate: (ControllerElement) -> Unit,
     onUpdateAll: (size: Float?, opacity: Float?, enabled: Boolean?) -> Unit,
     onReset: () -> Unit,
+    onGridModeToggle: (gridMode: Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var offsetX by remember {
@@ -85,6 +92,9 @@ fun EditPanel(
 
     val currentEnabled = referenceElement?.enabled ?: true
 
+    var menuExpanded by remember { mutableStateOf(false) }
+    var gridMode by remember { mutableStateOf(false) }
+
     Box(
         modifier = modifier
             .offset {
@@ -104,7 +114,6 @@ fun EditPanel(
                 RoundedCornerShape(20.dp)
             )
     ) {
-
         Column {
             Row(
                 modifier = Modifier
@@ -138,30 +147,44 @@ fun EditPanel(
                     modifier = Modifier.weight(1f)
                 )
 
-                IconButton(
-                    onClick = onReset,
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Icon(
-                        painterResource(R.drawable.ic_refresh),
-                        contentDescription = "Reset Customizations",
-                        tint = Color.White
-                    )
-                }
-
                 Box(
                     modifier = Modifier
                         .size(32.dp)
                         .background(
                             Color.White.copy(alpha = 0.08f),
                             CircleShape
-                        ),
+                        )
+                        .clickable(onClick = { menuExpanded = true }),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         "≡",
                         color = Color.White
                     )
+
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false }
+                    ) {
+                        CheckableDropdownMenuItem(
+                            checked = gridMode,
+                            text = { Text("Grid Mode") },
+                            onCheckedChange = {
+                                gridMode = it
+                                onGridModeToggle(it)
+                            },
+                            shapes = MenuDefaults.itemShapes()
+                        )
+                        HorizontalDivider()
+                        DropdownMenuItem(
+                            leadingIcon = { Icon(painter = painterResource(R.drawable.ic_refresh), contentDescription = "Reset Customisations") },
+                            text = { Text("Reset") },
+                            onClick = {
+                                menuExpanded = false
+                                onReset()
+                            }
+                        )
+                    }
                 }
             }
 

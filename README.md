@@ -163,7 +163,7 @@ PadConnectReceiver/
 * [ ] low latency Game streaming as optional option
 * [ ] USB support
 * [ ] Optimise input sending
-* [ ] Support for grid based controller customisation
+* [x] Support for grid based controller customisation
 * [ ] Support for on-screen button press haptic feedback as optional option
 * [ ] improve controller haptic feedback if possible
 * [x] add right analog stick as optional option
