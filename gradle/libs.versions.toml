@@ -12,7 +12,6 @@ kotlinxSerializationJson = "1.13.0"
 navigationCompose = "2.10.2"
 navigationRuntimeKtx = "2.10.2"
 profileinstaller = "1.4.1"
-materialSwitch = "1.0.3"
 material3 = "1.5.0"
 
 [libraries]
@@ -36,7 +35,6 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 androidx-navigation-runtime-ktx = { group = "androidx.navigation", name = "navigation-runtime-ktx", version.ref = "navigationRuntimeKtx" }
 androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
-com-github-ishan09811-materialswitch = { group = "com.github.Ishan09811", name = "materialswitch", version.ref = "materialSwitch" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
