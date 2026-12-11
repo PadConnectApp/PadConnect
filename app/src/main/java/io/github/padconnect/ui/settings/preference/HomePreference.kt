@@ -1,5 +1,6 @@
 package io.github.padconnect.ui.settings.preference
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,13 +41,20 @@ fun HomePreference(
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {}
 ) {
+    val isDark = isSystemInDarkTheme()
+    val cardColor = if (isDark) {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLowest
+    }
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(24.dp))
             .safeCombinedClickable(onClick = onClick, onLongClick = onLongClick),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = cardColor,
         tonalElevation = 2.dp
     ) {
         Row(

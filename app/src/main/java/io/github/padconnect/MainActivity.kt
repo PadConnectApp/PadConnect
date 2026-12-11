@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -120,6 +121,7 @@ fun PadConnectApp(viewmodel: GPEmulationViewModel) {
 
     NavigationSuiteScaffold(
         layoutType = layoutType,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         navigationSuiteItems = {
             AppDestinations.entries.forEach { destination ->
                 item(

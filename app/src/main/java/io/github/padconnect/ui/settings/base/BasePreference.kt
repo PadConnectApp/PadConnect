@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -68,6 +69,7 @@ fun BasePreference(
             if (enabled) onClick()
         }
         Surface(
+            color = Color.Transparent,
             modifier = modifier.combinedClickable(
                 onClick = preferenceOnClick,
                 onLongClick = onLongClick

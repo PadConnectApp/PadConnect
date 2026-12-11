@@ -19,7 +19,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -55,7 +56,9 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     navigateTo: ((String) -> Unit)? = null
 ) {
-    Scaffold { contentPadding ->
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer
+    ) { contentPadding ->
         LazyColumn(
             modifier = modifier
                 .fillMaxSize()
@@ -174,13 +177,18 @@ fun SettingsPage(
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier
             .nestedScroll(scrollBehavior.nestedScrollConnection)
             .then(modifier),
         topBar = {
-            LargeTopAppBar(
+            MediumFlexibleTopAppBar(
                 title = { Text(title) },
                 scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                ),
                 navigationIcon = {
                     if (navigateBack != null) {
                         IconButton(onClick = navigateBack) {

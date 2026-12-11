@@ -16,6 +16,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButtonMenu
@@ -156,6 +158,7 @@ fun LayoutsScreen(navigateTo: (String) -> Unit, viewModel: GPEmulationViewModel)
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             val isActive by viewModel.isReceiverActive.collectAsState()
@@ -179,7 +182,11 @@ fun LayoutsScreen(navigateTo: (String) -> Unit, viewModel: GPEmulationViewModel)
                         )
                     }
                 },
-                scrollBehavior = scrollBehavior
+                scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor =  MaterialTheme.colorScheme.surfaceContainer,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                )
             )
         },
         floatingActionButton = {
@@ -289,6 +296,21 @@ private fun LayoutCard(
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
+    val isDark = isSystemInDarkTheme()
+    val cardColors = CardDefaults.cardColors(
+        containerColor = if (isDark) {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLowest
+        }
+    )
+
+    val menuContainerColor = if (isDark) {
+        MaterialTheme.colorScheme.surfaceContainerHighest
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+
     Box {
         Card(
             modifier = Modifier
@@ -301,7 +323,8 @@ private fun LayoutCard(
                     onLongClick = {
                         menuExpanded = true
                     }
-                )
+                ),
+            colors = cardColors
         ) {
             Column(
                 modifier = Modifier.padding(12.dp),
@@ -311,6 +334,7 @@ private fun LayoutCard(
             }
 
             DropdownMenu(
+                containerColor = menuContainerColor,
                 expanded = menuExpanded,
                 onDismissRequest = { menuExpanded = false }
             ) {
