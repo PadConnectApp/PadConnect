@@ -39,6 +39,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -47,6 +48,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,7 +62,6 @@ import androidx.compose.ui.unit.dp
 import io.github.padconnect.BuildConfig
 import io.github.padconnect.R
 import io.github.padconnect.utils.ReceiverReleaseResolver
-import io.github.padconnect.utils.settings.GlobalConfig
 import io.github.padconnect.viewmodel.GPEmulationViewModel
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -108,31 +109,30 @@ fun SetupScreen(viewModel: GPEmulationViewModel? = null, navigateTo: ((String) -
             subtitle = "Make sure both devices are on the same WiFi network",
             buttonText = "Done",
             buttonAction = {
-                navigateTo?.invoke("HOME")
-                GlobalConfig.INITIAL_SETUP_FINISHED.value = true
+                navigateTo?.invoke("GUIDE")
             },
             url = null
         )
     )
 
-    var currentStep by remember { mutableIntStateOf(0) }
+    var currentStep by rememberSaveable { mutableIntStateOf(0) }
 
     val step = steps[currentStep]
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
             TopAppBar(
-                title = { Text("Setup") }
+                title = { Text("Setup") },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             )
         }
     ) { padding ->
-
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
         ) {
-
             Column(
                 modifier = Modifier
                     .align(Alignment.TopCenter)

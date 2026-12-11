@@ -12,6 +12,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,19 +25,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
@@ -49,7 +53,6 @@ import io.github.padconnect.BuildConfig
 import io.github.padconnect.R
 
 @Preview
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(
     appName: String = stringResource(id = R.string.app_name),
@@ -62,7 +65,17 @@ fun AboutScreen(
 ) {
     val context = LocalContext.current
 
+    val isDark = isSystemInDarkTheme()
+    val cardColors = CardDefaults.cardColors(
+        containerColor = if (isDark) {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLowest
+        }
+    )
+
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
             TopAppBar(
                 title = { Text("About") },
@@ -72,11 +85,11 @@ fun AboutScreen(
                             Icon(painter = painterResource(R.drawable.ic_keyboard_arrow_left), contentDescription = null)
                         }
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             )
         }
     ) { padding ->
-
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -87,7 +100,8 @@ fun AboutScreen(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(28.dp)
+                    shape = RoundedCornerShape(28.dp),
+                    colors = cardColors
                 ) {
                     Column(
                         modifier = Modifier
@@ -136,6 +150,7 @@ fun AboutScreen(
 
             item {
                 Card(
+                    colors = cardColors,
                     shape = RoundedCornerShape(28.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -166,9 +181,19 @@ fun AboutScreen(
 
 @Composable
 fun AboutCard(title: String, content: String) {
+    val isDark = isSystemInDarkTheme()
+    val cardColors = CardDefaults.cardColors(
+        containerColor = if (isDark) {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLowest
+        }
+    )
+
     Card(
         shape = RoundedCornerShape(28.dp),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        colors = cardColors
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
@@ -194,13 +219,17 @@ fun AboutLinkItem(
     onClick: () -> Unit
 ) {
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = { Text(subtitle) },
         leadingContent = {
             Icon(icon, contentDescription = null)
         },
-        modifier = Modifier.clickable(onClick = onClick)
-    )
+        modifier = Modifier.clickable(onClick = onClick),
+        colors = ListItemDefaults.colors(
+            containerColor = Color.Transparent
+        )
+    ) {
+        Text(title)
+    }
 }
 
 fun openLink(context: Context, url: String) {

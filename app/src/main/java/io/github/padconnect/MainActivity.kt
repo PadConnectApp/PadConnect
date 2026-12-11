@@ -54,6 +54,7 @@ import androidx.navigation.navArgument
 import io.github.padconnect.dialogs.AlertDialogHost
 import io.github.padconnect.ui.main.AboutScreen
 import io.github.padconnect.ui.main.GPEmulationScreen
+import io.github.padconnect.ui.main.GuideScreen
 import io.github.padconnect.ui.main.LayoutsScreen
 import io.github.padconnect.ui.main.SetupScreen
 import io.github.padconnect.ui.settings.AdvancedSettingsScreen
@@ -206,6 +207,16 @@ fun HomeNavGraph(navController: NavHostController, viewModel: GPEmulationViewMod
                     popUpTo("SETUP") {
                         inclusive = true
                     }
+                }
+            })
+        }
+
+        composable("GUIDE") {
+            val context = LocalContext.current
+            GuideScreen(onFinish = {
+                GlobalConfig.INITIAL_SETUP_FINISHED.value = true
+                navController.navigate("HOME") {
+                    popUpTo("GUIDE") { inclusive = true }
                 }
             })
         }

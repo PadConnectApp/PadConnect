@@ -149,6 +149,9 @@ fun GPEmulationScreen(
 
     val showLatencyIndicator by GlobalConfig.SHOW_LATENCY.flow.collectAsState(true)
 
+    val tourKey = if (isEditMode) TourPrefs.EDIT else TourPrefs.PLAY
+    var showTour by remember(isEditMode) { mutableStateOf(!TourPrefs.isDone(context, tourKey)) }
+
     FullScreen()
     BoxWithConstraints(
         modifier = Modifier
@@ -397,6 +400,20 @@ fun GPEmulationScreen(
                     }
                 },
                 modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        }
+
+        if (showTour) {
+            CoachMarkTour(
+                steps = if (isEditMode) editModeSteps()
+                else playModeSteps(
+                    showLatency = showLatencyIndicator,
+                    cameraEnabled = !GlobalConfig.DISABLE_STMC.value
+                ),
+                onFinish = {
+                    TourPrefs.markDone(context, tourKey)
+                    showTour = false
+                }
             )
         }
     }
