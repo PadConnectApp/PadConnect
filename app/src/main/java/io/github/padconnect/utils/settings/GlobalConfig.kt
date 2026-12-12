@@ -32,7 +32,7 @@ data class ConfigModel(
     val enableRumble: Boolean = true,
     // Advanced Settings (Display)
     val showLatency: Boolean = true,
-    val orientationMode: Int = 0,
+    val orientationMode: Int = 1,
     val disableStmc: Boolean = false,
     val stmcSensitivity: Float = 0.06f,
     // Theme Settings
