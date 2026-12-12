@@ -124,7 +124,7 @@ fun PadConnectApp(viewmodel: GPEmulationViewModel) {
 
     NavigationSuiteScaffold(
         layoutType = layoutType,
-        containerColor = Color.Transparent,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         navigationSuiteColors = NavigationSuiteDefaults.colors(
             shortNavigationBarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             navigationRailContainerColor = MaterialTheme.colorScheme.surfaceContainer
