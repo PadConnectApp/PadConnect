@@ -221,12 +221,12 @@ fun PadConnectTheme(
     }
 
     val rippleConfig = RippleConfiguration(
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurface,
         rippleAlpha = RippleAlpha(
-            draggedAlpha = 0.16f,
-            focusedAlpha = 0.14f,
-            hoveredAlpha = 0.10f,
-            pressedAlpha = 0.16f
+            draggedAlpha = 0.22f,
+            focusedAlpha = 0.18f,
+            hoveredAlpha = 0.12f,
+            pressedAlpha = 0.20f
         )
     )
 

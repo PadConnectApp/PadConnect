@@ -41,14 +41,17 @@ fun HomePreference(
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {}
 ) {
+    val cardShape = RoundedCornerShape(24.dp)
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(shape = cardShape)
             .safeCombinedClickable(onClick = onClick, onLongClick = onLongClick),
+        shape = cardShape,
         color = MaterialTheme.colorScheme.cardContainerColor,
-        tonalElevation = 2.dp
+        tonalElevation = 0.dp
     ) {
         Row(
             modifier = Modifier
