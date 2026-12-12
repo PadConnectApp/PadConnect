@@ -270,15 +270,32 @@ fun LayoutsScreen(navigateTo: (String) -> Unit, viewModel: GPEmulationViewModel)
                         onEdit = {
                             navigateTo.invoke("emulation/${it.name}/${true}")
                         },
+                        onRename = { layout ->
+                            AlertDialogQueue.show(
+                                AppDialog.Input(
+                                    title = "Rename Layout",
+                                    placeholder = layout.name,
+                                    isValid = { name -> name.isNotBlank() && layouts.none { it.name == name.trim() } },
+                                    confirmText = "Rename",
+                                    onConfirm = { name ->
+                                        val all = LayoutStorage.load(context)
+                                        all.removeAll { it.name == layout.name }
+                                        all.add(layout.copy(name = name))
+                                        LayoutStorage.save(context, all)
+                                        reload()
+                                    }
+                                )
+                            )
+                        },
+                        onExport = {
+                            selectedLayoutForExport = it
+                            exportLauncher.launch("${it.name}.json")
+                        },
                         onDelete = { target ->
                             val all = LayoutStorage.load(context)
                             all.removeAll { it.name == target.name }
                             LayoutStorage.save(context, all)
                             reload()
-                        },
-                        onExport = {
-                            selectedLayoutForExport = it
-                            exportLauncher.launch("${it.name}.json")
                         }
                     )
                 }
@@ -292,6 +309,7 @@ private fun LayoutCard(
     layout: ControllerLayout,
     onClick: (ControllerLayout) -> Unit,
     onEdit: (ControllerLayout) -> Unit,
+    onRename: (ControllerLayout) -> Unit,
     onExport: (ControllerLayout) -> Unit,
     onDelete: (ControllerLayout) -> Unit
 ) {
@@ -336,11 +354,20 @@ private fun LayoutCard(
                 onDismissRequest = { menuExpanded = false }
             ) {
                 DropdownMenuItem(
-                    leadingIcon = { Icon(painter = painterResource(R.drawable.ic_edit), contentDescription = "Rename Layout") },
+                    leadingIcon = { Icon(painter = painterResource(R.drawable.ic_edit), contentDescription = "Edit Layout") },
                     text = { Text("Edit") },
                     onClick = {
                         menuExpanded = false
                         onEdit(layout)
+                    }
+                )
+                HorizontalDivider()
+                DropdownMenuItem(
+                    leadingIcon = { Icon(painter = painterResource(R.drawable.ic_rename), contentDescription = "Rename Layout") },
+                    text = { Text("Rename") },
+                    onClick = {
+                        menuExpanded = false
+                        onRename(layout)
                     }
                 )
                 HorizontalDivider()
