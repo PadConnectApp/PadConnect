@@ -162,7 +162,7 @@ PadConnectReceiver/
 * [x] Linux receiver
 * [ ] low latency Game streaming as optional option
 * [ ] USB support
-* [ ] Optimise input sending
+* ~~[ ] Optimise input sending~~
 * [x] Support for grid based controller customisation
 * [ ] Support for on-screen button press haptic feedback as optional option
 * [ ] improve controller haptic feedback if possible
@@ -171,7 +171,7 @@ PadConnectReceiver/
 * [x] don't show latency indicator text at all if disabled or not detected yet
 * [x] decouple online or offline detection behaviour from latency indicator
 * [x] Allow to reset controller customisations
-* [ ] Make layout configurable at the moment the user creating
+* ~~[ ] Make layout configurable at the moment the user creating~~
 * [x] Make setup screen smart to give the most latest compatible receiver version link
 ---
 
