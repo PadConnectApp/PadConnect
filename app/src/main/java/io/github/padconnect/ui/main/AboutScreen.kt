@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.github.padconnect.BuildConfig
 import io.github.padconnect.R
+import io.github.padconnect.cardContainerColor
 
 @Preview
 @Composable
@@ -64,14 +65,8 @@ fun AboutScreen(
     onBack: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
-
-    val isDark = isSystemInDarkTheme()
     val cardColors = CardDefaults.cardColors(
-        containerColor = if (isDark) {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLowest
-        }
+        containerColor = MaterialTheme.colorScheme.cardContainerColor
     )
 
     Scaffold(
@@ -181,13 +176,8 @@ fun AboutScreen(
 
 @Composable
 fun AboutCard(title: String, content: String) {
-    val isDark = isSystemInDarkTheme()
     val cardColors = CardDefaults.cardColors(
-        containerColor = if (isDark) {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLowest
-        }
+        containerColor = MaterialTheme.colorScheme.cardContainerColor
     )
 
     Card(

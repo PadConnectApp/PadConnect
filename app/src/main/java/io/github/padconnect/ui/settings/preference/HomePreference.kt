@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.compose_preferences.util.ComposePreview
 import io.github.padconnect.R
+import io.github.padconnect.cardContainerColor
 import io.github.padconnect.ui.settings.core.PreferenceIcon
 import io.github.padconnect.ui.settings.safeCombinedClickable
 
@@ -41,20 +42,13 @@ fun HomePreference(
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {}
 ) {
-    val isDark = isSystemInDarkTheme()
-    val cardColor = if (isDark) {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLowest
-    }
-
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(24.dp))
             .safeCombinedClickable(onClick = onClick, onLongClick = onLongClick),
-        color = cardColor,
+        color = MaterialTheme.colorScheme.cardContainerColor,
         tonalElevation = 2.dp
     ) {
         Row(

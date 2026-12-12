@@ -12,6 +12,7 @@ package io.github.padconnect
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.MotionScheme
@@ -24,6 +25,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowInsetsControllerCompat
 import io.github.padconnect.utils.settings.GlobalConfig
@@ -178,6 +180,12 @@ private val darkScheme = darkColorScheme(
     surfaceContainerHighest = colors.surfaceContainerHighestDark,
 )
 
+val ColorScheme.cardContainerColor: Color
+    get() = if (background.luminance() < 0.5f) {
+        surfaceContainerHigh
+    } else {
+        surfaceContainerLowest
+    }
 
 @Composable
 fun PadConnectTheme(

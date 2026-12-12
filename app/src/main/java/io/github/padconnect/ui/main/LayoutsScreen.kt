@@ -73,6 +73,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.padconnect.R
+import io.github.padconnect.cardContainerColor
 import io.github.padconnect.dialogs.AlertDialogQueue
 import io.github.padconnect.dialogs.AppDialog
 import io.github.padconnect.utils.ControllerLayout
@@ -298,11 +299,7 @@ private fun LayoutCard(
 
     val isDark = isSystemInDarkTheme()
     val cardColors = CardDefaults.cardColors(
-        containerColor = if (isDark) {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLowest
-        }
+        containerColor = MaterialTheme.colorScheme.cardContainerColor
     )
 
     val menuContainerColor = if (isDark) {
