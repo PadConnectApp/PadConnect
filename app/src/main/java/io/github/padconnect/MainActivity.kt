@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
@@ -39,6 +40,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -122,7 +124,11 @@ fun PadConnectApp(viewmodel: GPEmulationViewModel) {
 
     NavigationSuiteScaffold(
         layoutType = layoutType,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        containerColor = Color.Transparent,
+        navigationSuiteColors = NavigationSuiteDefaults.colors(
+            shortNavigationBarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            navigationRailContainerColor = MaterialTheme.colorScheme.surfaceContainer
+        ),
         navigationSuiteItems = {
             AppDestinations.entries.forEach { destination ->
                 item(
@@ -143,7 +149,7 @@ fun PadConnectApp(viewmodel: GPEmulationViewModel) {
                                 restoreState = true
                             }
                         }
-                    }
+                    },
                 )
             }
         }
