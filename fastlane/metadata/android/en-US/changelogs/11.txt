@@ -1,0 +1,19 @@
+<b>Christmas Release</b>
+
+• improve swipe to move camera sensitivity and add setting to adjust it
+• migrate theme to expressive
+• migrate sliders
+• implement right analog stick
+• EditPanel: fix sliders state
+• fix transport state
+• allow to disable swipe to move camera (STMC)
+• SetupScreen: give the latest compatible receiver version available link
+• implement grid mode and fix edited layout loading bugs in some devices
+• improve ui
+• implement layout import/export support
+• migrate material switch
+• refactor ui
+• Implement guide screens
+• set orientationMode to landscape by default
+• allow to rename layouts
+• update Gradle to v9.9.4
